@@ -114,7 +114,6 @@ background-size:220% 100%;-webkit-background-clip:text;background-clip:text;colo
 .desc{margin:14px 0 12px;color:#b9c8e4;font-size:13px;line-height:1.85;max-width:540px}
 .lbl{font-size:11.5px;letter-spacing:3px;color:var(--dim);margin:11px 0 6px;font-weight:800;display:flex;align-items:center;gap:8px}
 .lbl i{font-style:normal;letter-spacing:0;font-size:10.5px;color:var(--dim2);font-weight:400}
-/* ============ 竖向滚轮选择器 ============ */
 .v-picker {
   position: relative; height: 180px; overflow: hidden;
   border: 1px solid var(--line); border-radius: 14px;
@@ -203,17 +202,90 @@ animation:btnSweep 2.8s ease-in-out infinite}
 @keyframes btnSweep{0%{left:-45%}55%,100%{left:115%}}
 #startBtn:hover{transform:translateY(-2px);filter:brightness(1.06)}
 #startBtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b97a08}
+
+/* ============ 移动端虚拟摇杆与按钮 ============ */
+.mob-joy{
+  display:none;position:absolute;left:24px;bottom:80px;z-index:20;pointer-events:auto;
+  width:140px;height:140px;
+}
+.mob-joy-base{
+  width:140px;height:140px;border-radius:50%;
+  background:rgba(255,255,255,.08);border:2px solid rgba(255,255,255,.18);
+  position:absolute;left:0;top:0;
+  box-shadow:inset 0 0 20px rgba(0,0,0,.2);
+}
+.mob-joy-knob{
+  width:56px;height:56px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,rgba(62,230,196,.7),rgba(62,230,196,.3));
+  border:2px solid rgba(62,230,196,.6);
+  position:absolute;left:42px;top:42px;
+  box-shadow:0 4px 16px rgba(0,0,0,.4),0 0 12px rgba(62,230,196,.3);
+  transition:box-shadow .15s;
+}
+.mob-joy-knob.active{
+  background:radial-gradient(circle at 40% 35%,rgba(62,230,196,.9),rgba(62,230,196,.5));
+  box-shadow:0 4px 20px rgba(0,0,0,.5),0 0 20px rgba(62,230,196,.5);
+}
+.mob-btns{
+  display:none;position:absolute;right:18px;bottom:60px;z-index:20;pointer-events:auto;
+  display:none;flex-direction:column;gap:12px;align-items:flex-end;
+}
+.mob-btn{
+  pointer-events:auto;width:72px;height:72px;border-radius:50%;
+  border:2px solid var(--line);
+  background:rgba(16,25,44,.75);backdrop-filter:blur(6px);
+  color:#e2ecff;font-size:22px;font-weight:900;
+  cursor:pointer;transition:.12s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  box-shadow:0 4px 14px rgba(0,0,0,.4);
+  -webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.mob-btn small{font-size:9px;font-weight:600;color:var(--dim2);margin-top:1px;letter-spacing:.5px}
+.mob-btn:active,.mob-btn.hit{
+  transform:scale(.9);
+  background:rgba(62,230,196,.35);border-color:var(--aqua);color:#fff;
+}
+.mob-btn.boost-btn:active,.mob-btn.boost-btn.hit{
+  background:rgba(255,194,62,.35);border-color:var(--sun);
+}
+.mob-btn.split-btn:active,.mob-btn.split-btn.hit{
+  background:rgba(255,93,108,.3);border-color:var(--coral);
+}
+
+/* 移动端适配 */
 @media(max-width:820px){
 .menu{gap:16px}.ml{text-align:center;align-items:center}.keys{justify-content:center}
 #mapGrid{grid-template-columns:repeat(2,1fr)}
 .stats{grid-template-columns:repeat(2,1fr)}
-#acts button{min-width:68px;font-size:13px;padding:9px 12px}
-#hints{display:none}#lb{width:168px}#lbL li{font-size:11px}
-#mini{width:120px;height:120px}#stat{min-width:178px}#stat .m{font-size:26px}
+#acts{display:none!important}
+#hints{display:none}
+#lb{width:148px;top:8px;right:8px;padding:7px 10px 8px}
+#lbL li{font-size:10px}
+#miniWrap{display:none}
+#stat{min-width:148px;top:8px;left:8px;padding:8px 10px 7px}
+#stat .m{font-size:22px}
+#stat .r{font-size:10px}
+#stat .r b{font-size:16px}
+#modeRow{font-size:11px}
+#mapRow{font-size:10px;max-width:160px}
+#buffRow{font-size:10px;max-width:160px}
+#stat .s{font-size:10px}
+#sys{top:8px}
+#sys button{width:34px;height:34px;font-size:14px}
 .skin-slot.left1,.skin-slot.right1{transform:translateX(-90px) scale(.7);opacity:.7}
 .skin-slot.left1{transform:translateX(-90px) scale(.7)}
 .skin-slot.right1{transform:translateX(90px) scale(.7)}
 .skin-slot.left2,.skin-slot.right2{display:none}
+/* 显示移动端控件 */
+.mob-joy{display:block}
+.mob-btns{display:flex}
+}
+/* 触屏设备也显示 */
+@media(hover:none) and (pointer:coarse){
+.mob-joy{display:block}
+.mob-btns{display:flex}
+#acts{display:none!important}
 }
 </style>
 </head>
@@ -244,6 +316,16 @@ animation:btnSweep 2.8s ease-in-out infinite}
 <button id="aBoost">⚡<small>加速 Shift</small></button>
 </div>
 <div id="toasts"></div>
+<!-- ====== 移动端控件 ====== -->
+<div class="mob-joy" id="mobJoy">
+  <div class="mob-joy-base" id="mobJoyBase"></div>
+  <div class="mob-joy-knob" id="mobJoyKnob"></div>
+</div>
+<div class="mob-btns" id="mobBtns">
+  <button class="mob-btn split-btn" id="mobSplit">✂<small>分裂</small></button>
+  <button class="mob-btn" id="mobEject">●<small>吐孢子</small></button>
+  <button class="mob-btn boost-btn" id="mobBoost">⚡<small>加速</small></button>
+</div>
 </div>
 <div id="menu" class="ov">
 <div class="menu">
@@ -299,7 +381,6 @@ const randi=(a,b)=>Math.floor(rand(a,b+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const d2=(ax,ay,bx,by)=>{const x=ax-bx,y=ay-by;return x*x+y*y};
 const R=m=>4.0*Math.sqrt(Math.max(1,m));
-/* 大球机动优化：速度曲线上调 */
 const baseSpeed=m=>110+330*Math.pow(Math.max(1,m),-.11);
 const fmt=s=>{s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const $=id=>document.getElementById(id);
@@ -353,7 +434,6 @@ const SKINS=[
 SKINS.forEach((s,i)=>{const r=mulberry(i*977+13);s.deco=[];s.ang=r()*TAU;
 for(let k=0;k<8;k++){const a=r()*TAU,d=Math.sqrt(r())*.72;s.deco.push({x:Math.cos(a)*d,y:Math.sin(a)*d,s:.1+r()*.16,a:r()*TAU})}});
 const hasBuff=id=>!!(P.skin&&P.skin.buff&&P.skin.buff.id===id);
-/* 地图扩容至 20000²，食物增加，密度降低 */
 const MAPS=[
 { id:'astral',name:'星穹旷野',icon:'🌌',
 trait:'低重力 +8% · 加速环',
@@ -402,7 +482,6 @@ let selLevel=0;
 const MODES=[{id:'classic',name:'经典征服'},{id:'rush',name:'限时挑战'},{id:'hunt',name:'猎杀竞技'},{id:'survival',name:'魔窟求生'},{id:'course',name:'球球闯关'}];
 const START_M=30,MIN_SPLIT=60,MIN_EJ=36,EJ_COST=14,EJ_M=12,MAXC=16;
 const GOAL_M=1500,HUNT_Q=8,HUNT_T=240,RUSH_T=180,WAVES=9;
-/* 地图扩容至 20000² */
 const ARENA_W=20000,ARENA_H=20000;
 let WW=ARENA_W,WH=ARENA_H;
 const cv=$('cv'),ctx=cv.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d');
@@ -685,10 +764,13 @@ P.cells=[{x:p.x,y:p.y,m:42,owner:P,ready:0,dirA:0,blink:rand(6),eatT:-9,kx:0,ky:
 P.alive=true;P.inv=gt+1.8;cam.x=p.x;cam.y=p.y;
 }
 const isUI=t=>t&&t.closest&&t.closest('button,input,.ov');
+/* 判断是否为移动端 */
+let isMobile=('ontouchstart' in window)||(navigator.maxTouchPoints>0)||(innerWidth<=820);
 function setMouse(e){mx=e.clientX;my=e.clientY}
-addEventListener('pointermove',setMouse,{passive:true});
+addEventListener('pointermove',e=>{if(!isMobile||!joyActive)setMouse(e)},{passive:true});
 addEventListener('pointerdown',e=>{
 if(isUI(e.target))return;
+if(isMobile)return; /* 移动端使用虚拟控件，不响应画布点击 */
 setMouse(e);ac();
 if(e.button===1){boHeld=true;flash('cBoost');flash('aBoost');e.preventDefault();return}
 if(e.button===0){ejHeld=true;ejCd=0;flash('cEject');flash('aEject');tryEject()}
@@ -1084,6 +1166,15 @@ const iceAura=hasBuff('ice')&&P.alive;
 const iceSlow=(x,y)=>{if(!iceAura)return 1;for(const p of P.cells)if(d2(x,y,p.x,p.y)<330**2)return .86;return 1};
 curBoost=false;
 if(state==='playing'&&P.alive){
+/* 移动端摇杆更新 mx,my */
+if(isMobile&&joyActive&&joyDX*joyDX+joyDY*joyDY>4){
+const joyRadius=55;
+const mag=Math.min(Math.hypot(joyDX,joyDY),joyRadius);
+const ang=Math.atan2(joyDY,joyDX);
+const dist=mag*5;
+mx=W/2+Math.cos(ang)*dist;
+my=H/2+Math.sin(ang)*dist;
+}
 const t=s2w(mx,my);
 P.last={x:cam.x,y:cam.y};
 const rage=gt<B.rage,tm=pTot();
@@ -1111,7 +1202,17 @@ if(hasBuff('flee'))for(const o of hs)if(o.m>c.m*1.25&&d2(c.x,c.y,o.x,o.y)<430**2
 let chase=false;
 for(const o of hs)if(c.m>o.m*1.25&&d2(c.x,c.y,o.x,o.y)<360**2){chase=true;break}
 if(chase)mul*=1.07;
-moveCell(c,t.x,t.y,dt,mul);
+/* 移动端摇杆：速度正比于摇杆偏移量 */
+let moveMul=mul;
+if(isMobile&&joyActive){
+const mag=Math.hypot(joyDX,joyDY);
+const deadzone=8;
+if(mag<deadzone){moveMul=0}else{
+const joyRadius=55;
+moveMul=mul*clamp((mag-deadzone)/(joyRadius-deadzone),0,1);
+}
+}
+moveCell(c,t.x,t.y,dt,moveMul);
 applyPatchEffects(c,dt);
 emitTrail(c,P.skin,curBoost ? .75 : .4);
 }
@@ -1388,11 +1489,10 @@ let sx=0,sy=0,sm=0,sr=0;
 for(const c of P.cells){const w=Math.pow(c.m,.75);sx+=c.x*w;sy+=c.y*w;sm+=w;sr+=R(c.m)}
 const k=1-Math.exp(-8*dt);
 cam.x=lerp(cam.x,sx/sm,k);cam.y=lerp(cam.y,sy/sm,k);
-/* 占比优化：平衡大球视野与分裂后的视野，限制最小缩放防止看到整个地图 */
 let z = clamp(45 / (sr * 0.1 + 35) + 0.12, 0.16, 1.0);
 const capPx = Math.min(W, H) * 0.28;
 z = Math.min(z, capPx / Math.max(60, sr));
-z = Math.max(z, 0.16); // 强制保底缩放，防止分裂后视野无限大
+z = Math.max(z, 0.16);
 if(curBoost)z*=.95;
 cam.z=lerp(cam.z,z,1-Math.exp(-2.6*dt));
 }
@@ -1747,7 +1847,6 @@ for(const c of P.cells){px+=c.x*c.m;py+=c.y*c.m;tm+=c.m;if(c.m>pmax)pmax=c.m}
 if(!tm)return;
 px/=tm;py/=tm;
 const hs=[];
-// 动态适配拉远后的超广视野
 const viewDist = Math.max(2800, Math.hypot(W/cam.z, H/cam.z) * 0.6);
 for(const o of hostileCells()){
 if(o.m<=pmax+20)continue;
@@ -1859,7 +1958,6 @@ ctx.beginPath();ctx.arc(p.x,p.y,p.r*.72,0,TAU);ctx.stroke();
 ctx.fillStyle='rgba(62,230,196,.14)';ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,TAU);ctx.fill();
 }
 }
-// 限制网格线宽，防止镜头拉远后网格过粗
 ctx.strokeStyle=theme.grid;ctx.lineWidth=Math.min(3, 1/cam.z);ctx.beginPath();
 const st=140;
 for(let x=Math.max(0,vx0-vx0%st);x<=Math.min(WW,vx1);x+=st){ctx.moveTo(x,Math.max(0,vy0));ctx.lineTo(x,Math.min(WH,vy1))}
@@ -2349,6 +2447,90 @@ if(e.target&&e.target.tagName==='INPUT')return;
 if(e.code==='ArrowLeft'){skinPrev();e.preventDefault()}
 else if(e.code==='ArrowRight'){skinNext();e.preventDefault()}
 });
+
+/* =========================================================================
+   移动端虚拟摇杆 & 按钮
+   ========================================================================= */
+let joyActive=false, joyTouchId=null, joyDX=0, joyDY=0;
+const joyBase=$('mobJoyBase'), joyKnob=$('mobJoyKnob'), joyWrap=$('mobJoy');
+const joyCX=70, joyCY=70, joyMaxR=55;
+
+function joyStart(e){
+  const t=e.changedTouches[0];
+  joyActive=true; joyTouchId=t.identifier;
+  joyKnob.classList.add('active');
+  joyMove(e);
+  e.preventDefault();
+}
+function joyMove(e){
+  if(!joyActive)return;
+  for(const t of e.changedTouches){
+    if(t.identifier===joyTouchId){
+      const rect=joyWrap.getBoundingClientRect();
+      const cx=rect.left+joyCX, cy=rect.top+joyCY;
+      let dx=t.clientX-cx, dy=t.clientY-cy;
+      const dist=Math.hypot(dx,dy);
+      if(dist>joyMaxR){dx=dx/dist*joyMaxR;dy=dy/dist*joyMaxR;}
+      joyDX=dx; joyDY=dy;
+      joyKnob.style.left=(joyCX-28+dx)+'px';
+      joyKnob.style.top=(joyCY-28+dy)+'px';
+      break;
+    }
+  }
+  e.preventDefault();
+}
+function joyEnd(e){
+  if(!joyActive)return;
+  for(const t of e.changedTouches){
+    if(t.identifier===joyTouchId){
+      joyActive=false; joyTouchId=null; joyDX=0; joyDY=0;
+      joyKnob.style.left='42px'; joyKnob.style.top='42px';
+      joyKnob.classList.remove('active');
+      break;
+    }
+  }
+  e.preventDefault();
+}
+joyWrap.addEventListener('touchstart',joyStart,{passive:false});
+joyWrap.addEventListener('touchmove',joyMove,{passive:false});
+joyWrap.addEventListener('touchend',joyEnd,{passive:false});
+joyWrap.addEventListener('touchcancel',joyEnd,{passive:false});
+
+/* 移动端按钮 */
+const mobEjectBtn=$('mobEject'), mobSplitBtn=$('mobSplit'), mobBoostBtn=$('mobBoost');
+
+mobEjectBtn.addEventListener('touchstart',e=>{
+  e.preventDefault();e.stopPropagation();ac();
+  mobEjectBtn.classList.add('hit');
+  ejHeld=true;ejCd=0;tryEject();
+},{passive:false});
+mobEjectBtn.addEventListener('touchend',e=>{
+  e.preventDefault();mobEjectBtn.classList.remove('hit');ejHeld=false;
+},{passive:false});
+mobEjectBtn.addEventListener('touchcancel',e=>{mobEjectBtn.classList.remove('hit');ejHeld=false;});
+
+mobSplitBtn.addEventListener('touchstart',e=>{
+  e.preventDefault();e.stopPropagation();ac();
+  mobSplitBtn.classList.add('hit');
+  doSplit();
+},{passive:false});
+mobSplitBtn.addEventListener('touchend',e=>{
+  e.preventDefault();mobSplitBtn.classList.remove('hit');
+},{passive:false});
+mobSplitBtn.addEventListener('touchcancel',e=>{mobSplitBtn.classList.remove('hit');});
+
+mobBoostBtn.addEventListener('touchstart',e=>{
+  e.preventDefault();e.stopPropagation();ac();
+  mobBoostBtn.classList.add('hit');
+  boHeld=true;
+},{passive:false});
+mobBoostBtn.addEventListener('touchend',e=>{
+  e.preventDefault();mobBoostBtn.classList.remove('hit');boHeld=false;
+},{passive:false});
+mobBoostBtn.addEventListener('touchcancel',e=>{mobBoostBtn.classList.remove('hit');boHeld=false;});
+
+/* ========================================================================= */
+
 P.skin=SKINS[0];
 buildSkins();refreshMapTip();createModePicker();
 mode=MODES[0];theme=MAPS[0];buildWorld();
